@@ -1,0 +1,35 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local data and generated outputs; never commit raw or derived datasets by default
+data/**
+!data/.gitkeep
+artifacts/**
+!artifacts/.gitkeep
+reports/generated/**
+notebooks/.ipynb_checkpoints/
+
+# Local editor/OS files and secrets
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+
+# Common model/data artifacts
+*.parquet
+*.feather
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+*.model
+*.ubj

@@ -1,0 +1,14 @@
+{
+  "contract_version": "0.1.0",
+  "status": "provisional",
+  "description": "Replace target and feature placeholders after the dataset audit and team agreement.",
+  "identifiers": ["record_id", "drug_a_id", "drug_b_id", "cell_line_id"],
+  "target": "target",
+  "features": ["feature_1", "feature_2"],
+  "notes": [
+    "One row represents one drug pair measured in one cell line.",
+    "Identifiers and target are not model features.",
+    "Feature order is part of the model/app interface.",
+    "Do not use this provisional schema to validate real data until the team confirms it."
+  ]
+}
