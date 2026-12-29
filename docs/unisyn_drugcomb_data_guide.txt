@@ -1,0 +1,274 @@
+UniSyn DrugComb Cleaned Table: A Beginner's Guide
+=================================================
+
+File this guide describes
+-------------------------
+datasets/UniZyn/UniSyn-data/Preprocessing/drugcomb_after_clean.csv
+
+This is a plain-language guide to the local CSV file. "UniZyn" is the name
+used for the local folder; the dataset and paper spell the name "UniSyn".
+
+
+1. What this file represents
+----------------------------
+
+Each row describes a drug pair measured in a cancer cell line, with values
+summarizing the experimental drug-combination response and several synergy
+scores. It is not just a table of drug names: many columns are measurements
+or scores calculated from experiments.
+
+The local file has:
+  - 451,129 data rows (plus one header row)
+  - 19 columns
+  - No blank CSV cells in the current local copy
+
+The first column has an empty header and contains values such as 0, 1, 2, ...
+It is a saved row index, not a biological measurement or useful model input.
+When loading with pandas, it may appear as "Unnamed: 0".
+
+
+2. Where it came from
+---------------------
+
+UniSyn is the framework/dataset package described in:
+
+  Chen et al., "UniSyn: a multi-modal framework with knowledge transfer
+  for anti-cancer drug synergy prediction", Genome Biology (2026).
+  https://doi.org/10.1186/s13059-026-03972-9
+
+Official UniSyn project and data:
+  GitHub: https://github.com/codejiajia/UniSyn
+  Zenodo: https://doi.org/10.5281/zenodo.17313540
+
+The UniSyn project README identifies the curated DrugComb data as derived
+from DrugComb. The original DrugComb resource is:
+  https://drugcomb.org
+
+The UniSyn preprocessing notebook for this table starts from a DrugComb
+summary table named summary_v_1_5.csv. The notebook and released data are
+available from the GitHub/Zenodo links above. This is therefore a processed
+DrugComb-derived table distributed as part of UniSyn, not a newly performed
+experiment in this project.
+
+
+3. How the authors prepared this table
+--------------------------------------
+
+The released UniSyn preprocessing notebook documents these main operations:
+
+  1. Load the DrugComb summary table.
+  2. Remove records that do not have both drug names.
+  3. Check score columns and remove rows where the Loewe score cannot be
+     converted to a number.
+  4. Group repeated measurements by drug_row, drug_col, and cell_line_name.
+  5. Average numeric response and score columns within each group.
+  6. Keep tissue and drug-target annotations from the first record in each
+     group.
+  7. Add/map cell-line identifiers used by the UniSyn/CCLE feature files.
+  8. Save the prepared table and related feature/split files.
+
+Thus, a row in this CSV is generally an aggregated drug-pair/cell-line
+record, rather than one individual dose-well measurement. Check the source
+notebook for implementation details and the exact version of the procedure.
+The row count in your copy is the count after these preparation steps.
+
+UniSyn also distributes additional files: drug fingerprints, drug sequence
+and graph representations, cell-line gene-expression/mutation/copy-number
+features, maps from IDs to names, and prepared unseen-data splits. Those
+features are in separate files/folders; this CSV alone does not contain all
+of the multi-modal model input used by the UniSyn research model.
+
+
+4. What each column means
+-------------------------
+
+Column name       Meaning and role
+-----------       ----------------
+
+(blank header)    Saved row number/index. Not a feature and not an outcome.
+
+drug_row          Name of the first drug in the combination, using the
+                  source table's "row" side terminology.
+
+drug_col          Name of the second drug in the combination, using the
+                  source table's "column" side terminology.
+
+ModelID           Cell-line model identifier used to connect this record
+                  to cell-line annotations/features (for example, a CCLE/
+                  DepMap-style identifier).
+
+ic50_row          IC50-related response value associated with drug_row.
+                  IC50 is the concentration associated with 50% inhibition
+                  under a dose-response analysis. Units/derivation should
+                  be verified in the DrugComb documentation for this
+                  particular column.
+
+ic50_col          IC50-related response value associated with drug_col.
+                  Same caveat about units and exact derivation as ic50_row.
+
+ri_row            Relative-inhibition/response summary associated with
+                  drug_row. This is an experimental response measure, not
+                  a drug identity.
+
+ri_col            Relative-inhibition/response summary associated with
+                  drug_col.
+
+css_row           CSS (combination sensitivity score) value associated
+                  with drug_row / its response side.
+
+css_col           CSS value associated with drug_col / its response side.
+
+css_ri            A CSS-related response summary in the DrugComb source
+                  table. Consult the DrugComb data dictionary for its
+                  precise calculation and units.
+
+S_sum             Source-provided S-score summary column. It is an
+                  experimental response/synergy summary, not a drug
+                  feature. Confirm the exact calculation in DrugComb's
+                  version 1.5 documentation before interpreting it.
+
+S_mean            Source-provided mean S-score summary. Confirm the
+                  calculation and interpretation in the DrugComb
+                  documentation.
+
+S_max             Source-provided maximum S-score summary. Confirm the
+                  calculation and interpretation in the DrugComb
+                  documentation.
+
+synergy_zip       Synergy score calculated under the ZIP (Zero Interaction
+                  Potency) reference model. This is the project's proposed
+                  first prediction target. Larger/more positive values
+                  generally indicate greater synergy under that model;
+                  interpretation and thresholds must follow the source
+                  scoring documentation.
+
+synergy_loewe     Synergy score calculated under the Loewe additivity
+                  reference model.
+
+synergy_hsa       Synergy score calculated under the HSA (Highest Single
+                  Agent) reference model.
+
+synergy_bliss     Synergy score calculated under the Bliss independence
+                  reference model.
+
+cell_line_name    Human-readable name of the cancer cell line tested.
+
+Important: ZIP, Loewe, HSA, and Bliss are different definitions/reference
+models for judging combination effects. They are related outcomes, but they
+are not interchangeable labels and can disagree.
+
+The abbreviations above explain the column families, not every formula or
+unit. DrugComb's data dictionary and scoring-method documentation are the
+authoritative sources for exact formulas.
+
+
+5. How the columns relate
+-------------------------
+
+  drug_row + drug_col + cell_line_name
+      Identify the experimental context: which pair was tested in which
+      cancer cell line.
+
+  ModelID
+      Links the readable cell-line name to a cell-line identifier and
+      potentially to molecular-profile files.
+
+  ic50_*, ri_*, css_*, S_*
+      Summarize drug response or combination assay results. These are
+      measured/derived experimental values, not merely drug descriptors.
+
+  synergy_zip / synergy_loewe / synergy_hsa / synergy_bliss
+      Alternative synergy outcomes for the same experimental context.
+      In a prediction task, one selected score is the answer (target).
+
+Example:
+  If the target is synergy_zip, a row's drug names and cell line describe
+  the input context; synergy_zip is the value the model is asked to
+  estimate.
+
+
+6. Using it for a first machine-learning model
+----------------------------------------------
+
+For the team's initial experiment:
+  - Target (answer): synergy_zip
+  - A simple starting input: drug_row, drug_col, cell_line_name
+  - ModelID can be used as an alternative cell-line identifier, but it is
+    an ID, not a biological measurement.
+
+Do NOT use these as inputs when predicting synergy_zip:
+  - synergy_zip itself (the target)
+  - synergy_loewe, synergy_hsa, synergy_bliss
+  - S_sum, S_mean, S_max, css_ri, css_row, css_col
+  - ic50_row, ic50_col, ri_row, ri_col
+
+Those columns contain other outcomes or assay-derived response information.
+Including them may let a model indirectly access the experimental answer.
+That is data leakage if the intended use is to predict synergy before
+performing the combination experiment.
+
+Drug names and cell-line names alone make a useful beginner pipeline test,
+but the model may mostly memorize familiar drugs/cell lines. They do not
+represent the full UniSyn multi-modal inputs. Later, the team can add
+precomputed drug and cell-line molecular features from the matching UniSyn
+files, after checking their ID mappings and split definitions.
+
+For a quick learning exercise, a random train/test split answers:
+  "Can this model predict other rows when similar drugs and cell lines may
+   also occur in training?"
+
+It does NOT answer:
+  "Can the model predict a drug pair or cell line it has never seen?"
+
+For that harder question, use and document an appropriate UniSyn Unseen
+split (for example DrugPairOut, CellOut, or BothOut) and do not reshuffle
+those prepared splits casually. Split choice should be agreed by the team.
+
+The local sample.csv in this folder has only 120 rows and is suitable for
+checking that code runs, not for estimating reliable model performance.
+
+
+7. Important cautions
+---------------------
+
+  - This is preclinical cell-line/experimental data, not patient data or
+    clinical treatment advice.
+  - A model score is a computational estimate; it does not prove that a
+    drug pair works biologically or clinically.
+  - Drug pair order is not inherently meaningful. Make drug-pair features
+    order-independent (or consistently canonicalize the pair) when
+    appropriate.
+  - A random row split can put related observations in both training and
+    test data and make performance look better than generalization really
+    is.
+  - Do not assume all columns are valid predictive features just because
+    they are numeric.
+  - Preserve the original source file. Save cleaned/derived modeling
+    tables separately and record the code, data version, target, features,
+    and split.
+  - Confirm data/software license and citation requirements from the
+    specific Zenodo record, source datasets, and paper before redistribution.
+
+
+8. Sources and further reading
+------------------------------
+
+UniSyn paper:
+  https://doi.org/10.1186/s13059-026-03972-9
+
+UniSyn code and its preprocessing notebook:
+  https://github.com/codejiajia/UniSyn
+  In the repository: UniSyn/data_preprocessing/
+  Relevant notebook: 1.dataset_preprocessing.ipynb
+
+UniSyn data release:
+  https://doi.org/10.5281/zenodo.17313540
+
+DrugComb portal:
+  https://drugcomb.org
+
+Use the paper/repository to understand how UniSyn prepared its files, and
+DrugComb's current data documentation to verify score formulas and units.
+This guide records what can be verified from the local CSV and the
+referenced UniSyn materials; it intentionally flags details that need the
+DrugComb data dictionary rather than guessing.

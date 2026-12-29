@@ -50,6 +50,20 @@ Run `python scripts/contract_smoke_test.py` for a synthetic end-to-end contract 
 
 These interfaces are starter agreements, not claims about the dataset. Sabari should circulate them to Visakh, Shan, and Vivek and update them after team confirmation.
 
+## UniSyn practice pilot
+
+A beginner-sized XGBoost practice pipeline and optional local Streamlit UI
+are available in [`apps/unisyn_practice/`](apps/unisyn_practice/). The pilot
+uses a random sample of the UniSyn DrugComb cleaned table and predicts
+`synergy_zip` from drug labels and a cell-line name. It is for learning the
+load → encode → train → evaluate → predict workflow only; it is not the final
+project model or evaluation protocol.
+
+The dataset and trained model are not committed. Follow the app README to
+download the data locally, train the model, and start the UI. Read
+[`docs/unisyn_drugcomb_data_guide.txt`](docs/unisyn_drugcomb_data_guide.txt)
+for dataset provenance, column explanations, and leakage cautions.
+
 ## Useful commands
 
 ```bash
