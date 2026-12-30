@@ -65,7 +65,7 @@ encoder. It displays a prediction, not an observed experimental result.
 
 ## Data and method background
 
-See [`../../docs/unisyn_drugcomb_data_guide.txt`](../../docs/unisyn_drugcomb_data_guide.txt)
+See [`../../docs/unisyn_drugcomb_data_guide.md`](../../docs/unisyn_drugcomb_data_guide.md)
 for the table columns, provenance, preprocessing notes, and leakage cautions.
 For final work, the team must agree on the target, features, and a suitable
 UniSyn unseen-data split; this practice app does not implement that protocol.

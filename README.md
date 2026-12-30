@@ -61,7 +61,7 @@ project model or evaluation protocol.
 
 The dataset and trained model are not committed. Follow the app README to
 download the data locally, train the model, and start the UI. Read
-[`docs/unisyn_drugcomb_data_guide.txt`](docs/unisyn_drugcomb_data_guide.txt)
+[`docs/unisyn_drugcomb_data_guide.md`](docs/unisyn_drugcomb_data_guide.md)
 for dataset provenance, column explanations, and leakage cautions.
 
 ## Useful commands
